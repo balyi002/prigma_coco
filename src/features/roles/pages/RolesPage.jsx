@@ -121,7 +121,8 @@ export default function RolesPage() {
           if (isEditing) {
             await roleService.updateRole(editingRole.id_rol, {
               nombre_rol: formData.nombre_rol,
-              descripcion: formData.descripcion
+              descripcion: formData.descripcion,
+              acceso_dashboard: formData.acceso_dashboard
             });
             await roleService.updateRolePermisos(editingRole.id_rol, formData.asignaciones);
             showToast(
@@ -133,6 +134,7 @@ export default function RolesPage() {
             await roleService.createRole({
               nombre_rol: formData.nombre_rol,
               descripcion: formData.descripcion,
+              acceso_dashboard: formData.acceso_dashboard,
               asignaciones: formData.asignaciones
             });
             showToast(
@@ -228,7 +230,14 @@ export default function RolesPage() {
   // Obtener estadísticas de privilegios por permiso para un rol
   const getPermisoStats = (role, permName) => {
     if (permName === 'Dashboard') {
-      return { active: true, isBase: true, activeCount: 0, totalCount: 0, privNames: ['Acceso base'] };
+      const hasDash = Boolean(role.acceso_dashboard);
+      return {
+        active: hasDash,
+        isBase: true,
+        activeCount: 0,
+        totalCount: 0,
+        privNames: hasDash ? ['Acceso al Dashboard habilitado'] : ['Sin acceso al Dashboard']
+      };
     }
     const matching = (role.assignedPermisos || []).filter((p) => p.nombre_permiso === permName);
     const activeItems = matching.filter((p) => Boolean(p.estado_permiso));

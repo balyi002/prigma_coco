@@ -3,7 +3,7 @@ import { INITIAL_MOCK_DATA, ALL_PERMISOS_PRIVILEGIOS } from './mockData';
 const STORAGE_KEY = 'prigma_mock_db';
 const ROLES_PERMS_KEY = 'prigma_mock_roles_perms';
 const SCHEMA_VERSION_KEY = 'prigma_mock_schema_v';
-const CURRENT_SCHEMA_VERSION = '2026-12-03-roles-66';
+const CURRENT_SCHEMA_VERSION = '2026-12-03-roles-66-dash';
 
 // Inicializar base de datos en localStorage o memoria
 function loadDatabase() {
@@ -261,6 +261,7 @@ export async function mockRequest(method, rawPath, body = null) {
       id_rol: newId,
       nombre_rol: body.nombre_rol,
       descripcion: body.descripcion || '',
+      acceso_dashboard: body.acceso_dashboard ? 1 : 0,
       estado: 1
     };
     db.roles.push(nuevoRol);
@@ -333,6 +334,9 @@ export async function mockRequest(method, rawPath, body = null) {
     if (role) {
       role.nombre_rol = body.nombre_rol ?? role.nombre_rol;
       role.descripcion = body.descripcion ?? role.descripcion;
+      if (body.acceso_dashboard !== undefined) {
+        role.acceso_dashboard = body.acceso_dashboard ? 1 : 0;
+      }
       saveDatabase(db);
     }
     return ok({ message: 'Rol actualizado' });

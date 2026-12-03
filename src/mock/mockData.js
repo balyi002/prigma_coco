@@ -27,30 +27,35 @@ export const INITIAL_MOCK_DATA = {
       id_rol: 1,
       nombre_rol: 'Administrador',
       descripcion: 'Acceso total a los 66 permisos y privilegios del sistema',
+      acceso_dashboard: 1,
       estado: 1
     },
     {
       id_rol: 2,
       nombre_rol: 'Vendedor',
       descripcion: 'Gestión de pedidos, ventas, clientes, agenda y consulta de catálogo',
+      acceso_dashboard: 1,
       estado: 1
     },
     {
       id_rol: 3,
       nombre_rol: 'Cajero',
       descripcion: 'Facturación en ventas, gestión de pedidos y registro de clientes',
+      acceso_dashboard: 0,
       estado: 1
     },
     {
       id_rol: 4,
       nombre_rol: 'Bodeguero',
       descripcion: 'Control de inventario, productos, categorías, proveedores y compras',
+      acceso_dashboard: 0,
       estado: 1
     },
     {
       id_rol: 5,
       nombre_rol: 'Contador',
       descripcion: 'Consultas y exportación de reportes en ventas, compras, productos y empleados',
+      acceso_dashboard: 1,
       estado: 1
     }
   ],

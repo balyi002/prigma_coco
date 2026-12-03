@@ -12,6 +12,7 @@ export default function RoleModal({
 }) {
   const [nombreRol, setNombreRol] = useState('');
   const [descripcion, setDescripcion] = useState('');
+  const [accesoDashboard, setAccesoDashboard] = useState(false);
   // Map of id_permiso_privilegio -> boolean (active or not)
   const [selectedPrivs, setSelectedPrivs] = useState({});
   const [expandedPerms, setExpandedPerms] = useState({});
@@ -43,6 +44,7 @@ export default function RoleModal({
       if (role) {
         setNombreRol(role.nombre_rol || '');
         setDescripcion(role.descripcion || '');
+        setAccesoDashboard(Boolean(role.acceso_dashboard));
         const initialMap = {};
         if (role.assignedPermisos && Array.isArray(role.assignedPermisos)) {
           role.assignedPermisos.forEach((p) => {
@@ -55,6 +57,7 @@ export default function RoleModal({
       } else {
         setNombreRol('');
         setDescripcion('');
+        setAccesoDashboard(false);
         setSelectedPrivs({});
       }
       setExpandedPerms({});
@@ -96,6 +99,7 @@ export default function RoleModal({
 
   // Select all or clear all
   const handleSelectAll = (select) => {
+    setAccesoDashboard(select);
     if (!select) {
       setSelectedPrivs({});
       return;
@@ -131,6 +135,7 @@ export default function RoleModal({
     onSave({
       nombre_rol: nombreRol.trim(),
       descripcion: descripcion.trim() || null,
+      acceso_dashboard: accesoDashboard,
       asignaciones
     });
   };
@@ -216,14 +221,35 @@ export default function RoleModal({
             </div>
           </div>
 
-          <div className="rounded-xl border border-emerald-200/70 dark:border-emerald-800/50 bg-emerald-50/60 dark:bg-emerald-950/20 px-3.5 py-2 flex items-center justify-between text-xs">
-            <span className="font-bold text-emerald-800 dark:text-emerald-300">
-              1. Dashboard (Panel Principal)
+          <label
+            className={`rounded-xl border px-3.5 py-2.5 flex items-center justify-between text-xs cursor-pointer select-none transition-all ${
+              accesoDashboard
+                ? 'bg-card border-primary/30 shadow-xs'
+                : 'bg-muted/40 border-border opacity-75'
+            }`}
+          >
+            <div className="flex items-center gap-2.5">
+              <input
+                type="checkbox"
+                checked={accesoDashboard}
+                onChange={() => setAccesoDashboard((prev) => !prev)}
+                className="sr-only"
+              />
+              <div
+                className={`w-4.5 h-4.5 rounded-md flex items-center justify-center flex-shrink-0 transition-colors ${
+                  accesoDashboard ? 'bg-primary text-white shadow-xs' : 'bg-muted border border-border'
+                }`}
+              >
+                {accesoDashboard && <Check className="w-3 h-3 stroke-[3]" />}
+              </div>
+              <span className={`font-black ${accesoDashboard ? 'text-foreground' : 'text-muted-foreground'}`}>
+                1. Dashboard (Panel Principal)
+              </span>
+            </div>
+            <span className="text-[11px] font-semibold text-muted-foreground">
+              Sin privilegios granulares
             </span>
-            <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
-              Acceso base incluido (no requiere privilegios)
-            </span>
-          </div>
+          </label>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-80 overflow-y-auto pr-1">
             {permisosGrouped.map((group) => {
