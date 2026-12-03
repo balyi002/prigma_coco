@@ -17,28 +17,32 @@ export default function RoleModal({
   const [expandedPerms, setExpandedPerms] = useState({});
   const [error, setError] = useState('');
 
-  // Group allPermisosPrivilegios by nombre_permiso
+  // Group allPermisosPrivilegios by id_permiso / nombre_permiso
   const permisosGrouped = React.useMemo(() => {
     const groups = {};
     allPermisosPrivilegios.forEach((item) => {
-      if (!groups[item.nombre_permiso]) {
-        groups[item.nombre_permiso] = {
+      if (!groups[item.id_permiso]) {
+        groups[item.id_permiso] = {
           id_permiso: item.id_permiso,
           nombre_permiso: item.nombre_permiso,
           items: []
         };
       }
-      groups[item.nombre_permiso].items.push(item);
+      groups[item.id_permiso].items.push(item);
     });
-    return Object.values(groups);
+    return Object.values(groups).sort((a, b) => a.id_permiso - b.id_permiso);
   }, [allPermisosPrivilegios]);
+
+  const totalSelectedCount = React.useMemo(
+    () => Object.values(selectedPrivs).filter(Boolean).length,
+    [selectedPrivs]
+  );
 
   useEffect(() => {
     if (open) {
       if (role) {
         setNombreRol(role.nombre_rol || '');
         setDescripcion(role.descripcion || '');
-        // Load role's active permissions/privileges
         const initialMap = {};
         if (role.assignedPermisos && Array.isArray(role.assignedPermisos)) {
           role.assignedPermisos.forEach((p) => {
@@ -53,6 +57,7 @@ export default function RoleModal({
         setDescripcion('');
         setSelectedPrivs({});
       }
+      setExpandedPerms({});
       setError('');
     }
   }, [open, role]);
@@ -184,12 +189,15 @@ export default function RoleModal({
             <div>
               <p className="text-xs font-black uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4 text-primary" /> Permisos y Privilegios Asignados
+                <span className="ml-1 px-2 py-0.5 rounded-full text-[10px] font-mono bg-primary/10 text-primary">
+                  {totalSelectedCount} / {allPermisosPrivilegios.length}
+                </span>
               </p>
               <p className="text-[11px] text-muted-foreground mt-0.5">
-                Selecciona los módulos a los que tendrá acceso y sus privilegios específicos (Crear, Editar, Eliminar, etc.).
+                Selecciona los módulos y sus privilegios específicos (Listar, Crear, Editar, Cambiar de Estado, Eliminar, Exportar, Ver Detalles, Imprimir, Anular).
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-shrink-0">
               <button
                 type="button"
                 onClick={() => handleSelectAll(true)}
@@ -208,9 +216,19 @@ export default function RoleModal({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-96 overflow-y-auto pr-1">
+          <div className="rounded-xl border border-emerald-200/70 dark:border-emerald-800/50 bg-emerald-50/60 dark:bg-emerald-950/20 px-3.5 py-2 flex items-center justify-between text-xs">
+            <span className="font-bold text-emerald-800 dark:text-emerald-300">
+              1. Dashboard (Panel Principal)
+            </span>
+            <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+              Acceso base incluido (no requiere privilegios)
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-80 overflow-y-auto pr-1">
             {permisosGrouped.map((group) => {
               const active = isPermisoActive(group);
+              const activeCount = group.items.filter((it) => !!selectedPrivs[it.id_permiso_privilegio]).length;
               const isExpanded = expandedPerms[group.nombre_permiso] ?? active;
 
               return (
@@ -222,8 +240,8 @@ export default function RoleModal({
                       : 'bg-muted/40 border-border opacity-75'
                   }`}
                 >
-                  <div className="flex items-center justify-between">
-                    <label className="flex items-center gap-2.5 cursor-pointer select-none">
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="flex items-center gap-2.5 cursor-pointer select-none min-w-0">
                       <input
                         type="checkbox"
                         checked={active}
@@ -231,24 +249,31 @@ export default function RoleModal({
                         className="sr-only"
                       />
                       <div
-                        className={`w-4.5 h-4.5 rounded-md flex items-center justify-center transition-colors ${
+                        className={`w-4.5 h-4.5 rounded-md flex items-center justify-center flex-shrink-0 transition-colors ${
                           active ? 'bg-primary text-white shadow-xs' : 'bg-muted border border-border'
                         }`}
                       >
                         {active && <Check className="w-3 h-3 stroke-[3]" />}
                       </div>
-                      <span className={`text-xs font-black ${active ? 'text-foreground' : 'text-muted-foreground'}`}>
-                        {group.nombre_permiso}
+                      <span className={`text-xs font-black truncate ${active ? 'text-foreground' : 'text-muted-foreground'}`}>
+                        {group.id_permiso}. {group.nombre_permiso}
                       </span>
                     </label>
 
-                    <button
-                      type="button"
-                      onClick={() => handleToggleExpand(group.nombre_permiso)}
-                      className="p-1 rounded text-muted-foreground hover:text-foreground cursor-pointer"
-                    >
-                      {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                    </button>
+                    <div className="flex items-center gap-1.5 flex-shrink-0">
+                      <span className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md ${
+                        active ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'
+                      }`}>
+                        {activeCount}/{group.items.length}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleToggleExpand(group.nombre_permiso)}
+                        className="p-1 rounded text-muted-foreground hover:text-foreground cursor-pointer"
+                      >
+                        {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                      </button>
+                    </div>
                   </div>
 
                   {/* Privilegios desplegados */}

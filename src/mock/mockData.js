@@ -26,46 +26,62 @@ export const INITIAL_MOCK_DATA = {
     {
       id_rol: 1,
       nombre_rol: 'Administrador',
-      descripcion: 'Acceso total y administración de todos los módulos del sistema',
+      descripcion: 'Acceso total a los 66 permisos y privilegios del sistema',
       estado: 1
     },
     {
       id_rol: 2,
       nombre_rol: 'Vendedor',
-      descripcion: 'Gestión de ventas, caja POS, clientes, pedidos y consulta de catálogo',
+      descripcion: 'Gestión de pedidos, ventas, clientes, agenda y consulta de catálogo',
       estado: 1
     },
     {
       id_rol: 3,
-      nombre_rol: 'Operador de Servicios',
-      descripcion: 'Gestión y ejecución de servicios, agenda de citas y fotocopiado',
+      nombre_rol: 'Cajero',
+      descripcion: 'Facturación en ventas, gestión de pedidos y registro de clientes',
+      estado: 1
+    },
+    {
+      id_rol: 4,
+      nombre_rol: 'Bodeguero',
+      descripcion: 'Control de inventario, productos, categorías, proveedores y compras',
+      estado: 1
+    },
+    {
+      id_rol: 5,
+      nombre_rol: 'Contador',
+      descripcion: 'Consultas y exportación de reportes en ventas, compras, productos y empleados',
       estado: 1
     }
   ],
 
   permisos: [
-    { id_permiso: 1, nombre_permiso: 'Dashboard' },
-    { id_permiso: 2, nombre_permiso: 'Roles' },
-    { id_permiso: 3, nombre_permiso: 'Gestión de Usuarios' },
-    { id_permiso: 4, nombre_permiso: 'Categoría de Productos' },
-    { id_permiso: 5, nombre_permiso: 'Gestión de Productos' },
-    { id_permiso: 6, nombre_permiso: 'Proveedores' },
-    { id_permiso: 7, nombre_permiso: 'Gestión de Compras' },
-    { id_permiso: 8, nombre_permiso: 'Categoría de Servicios' },
-    { id_permiso: 9, nombre_permiso: 'Gestión de Servicios' },
-    { id_permiso: 10, nombre_permiso: 'Empleados' },
-    { id_permiso: 11, nombre_permiso: 'Agenda' },
-    { id_permiso: 12, nombre_permiso: 'Pedidos' },
-    { id_permiso: 13, nombre_permiso: 'Clientes' },
-    { id_permiso: 14, nombre_permiso: 'Ventas' }
+    { id_permiso: 1, nombre_permiso: 'Dashboard', descripcion: 'Panel principal y metricas generales' },
+    { id_permiso: 2, nombre_permiso: 'Roles', descripcion: 'Gestion de roles del sistema' },
+    { id_permiso: 3, nombre_permiso: 'Usuarios', descripcion: 'Gestion de usuarios y accesos' },
+    { id_permiso: 4, nombre_permiso: 'Categoria de Productos', descripcion: 'Clasificacion de productos' },
+    { id_permiso: 5, nombre_permiso: 'Productos', descripcion: 'Gestion de catalogo e inventario de productos' },
+    { id_permiso: 6, nombre_permiso: 'Proveedores', descripcion: 'Gestion de proveedores' },
+    { id_permiso: 7, nombre_permiso: 'Compras', descripcion: 'Gestion de ordenes y facturas de compra' },
+    { id_permiso: 8, nombre_permiso: 'Categoria de Servicios', descripcion: 'Clasificacion de servicios' },
+    { id_permiso: 9, nombre_permiso: 'Servicios', descripcion: 'Gestion de catalogo de servicios' },
+    { id_permiso: 10, nombre_permiso: 'Empleados', descripcion: 'Gestion y control de personal' },
+    { id_permiso: 11, nombre_permiso: 'Agenda', descripcion: 'Programacion de horarios y citas' },
+    { id_permiso: 12, nombre_permiso: 'Ventas', descripcion: 'Gestion de ventas y facturacion' },
+    { id_permiso: 13, nombre_permiso: 'Pedidos', descripcion: 'Gestion de pedidos y apartados' },
+    { id_permiso: 14, nombre_permiso: 'Clientes', descripcion: 'Gestion de cartera de clientes' }
   ],
 
   privilegios: [
-    { id_privilegio: 1, nombre_privilegio: 'Ver' },
-    { id_privilegio: 2, nombre_privilegio: 'Crear' },
-    { id_privilegio: 3, nombre_privilegio: 'Editar' },
-    { id_privilegio: 4, nombre_privilegio: 'Eliminar' },
-    { id_privilegio: 5, nombre_privilegio: 'Cambiar Estado' }
+    { id_privilegio: 1, nombre_privilegio: 'Listar', descripcion: 'Consultar y listar registros' },
+    { id_privilegio: 2, nombre_privilegio: 'Crear', descripcion: 'Registrar nuevos elementos' },
+    { id_privilegio: 3, nombre_privilegio: 'Editar', descripcion: 'Modificar registros existentes' },
+    { id_privilegio: 4, nombre_privilegio: 'Cambiar de Estado', descripcion: 'Activar, desactivar o cambiar estado del registro' },
+    { id_privilegio: 5, nombre_privilegio: 'Eliminar', descripcion: 'Eliminar registros del sistema' },
+    { id_privilegio: 6, nombre_privilegio: 'Exportar', descripcion: 'Exportar informacion a archivos' },
+    { id_privilegio: 7, nombre_privilegio: 'Ver Detalles', descripcion: 'Visualizar informacion detallada del registro' },
+    { id_privilegio: 8, nombre_privilegio: 'Imprimir', descripcion: 'Generar vista de impresion o comprobante' },
+    { id_privilegio: 9, nombre_privilegio: 'Anular', descripcion: 'Anular transacciones o documentos' }
   ],
 
   usuarios: [
@@ -104,7 +120,7 @@ export const INITIAL_MOCK_DATA = {
       documento: '1001000003',
       telefono: '312-456-7890',
       id_rol: 3,
-      nombre_rol: 'Operador de Servicios',
+      nombre_rol: 'Cajero',
       estado: 1,
       fecha_creacion: '2026-02-15T08:00:00.000Z'
     },
@@ -116,8 +132,8 @@ export const INITIAL_MOCK_DATA = {
       tipo_documento: 'CC',
       documento: '1001000004',
       telefono: '313-567-8901',
-      id_rol: 2,
-      nombre_rol: 'Vendedor',
+      id_rol: 4,
+      nombre_rol: 'Bodeguero',
       estado: 1,
       fecha_creacion: '2026-03-01T08:00:00.000Z'
     },
@@ -129,8 +145,8 @@ export const INITIAL_MOCK_DATA = {
       tipo_documento: 'CC',
       documento: '1001000005',
       telefono: '314-678-9012',
-      id_rol: 3,
-      nombre_rol: 'Operador de Servicios',
+      id_rol: 5,
+      nombre_rol: 'Contador',
       estado: 1,
       fecha_creacion: '2026-03-15T08:00:00.000Z'
     }
@@ -140,38 +156,32 @@ export const INITIAL_MOCK_DATA = {
     {
       id_categoria_producto: 1,
       nombre_categoria: 'Cuadernos y Libretas',
-      descripcion: 'Cuadernos argollados, cosidos, libretas de apuntes y agendas',
-      estado: 1
+      descripcion: 'Cuadernos argollados, cosidos, libretas de apuntes y agendas'
     },
     {
       id_categoria_producto: 2,
       nombre_categoria: 'Escritura y Corrección',
-      descripcion: 'Bolígrafos, lápices de grafito, marcadores, resaltadores y borradores',
-      estado: 1
+      descripcion: 'Bolígrafos, lápices de grafito, marcadores, resaltadores y borradores'
     },
     {
       id_categoria_producto: 3,
       nombre_categoria: 'Papelería y Resmas',
-      descripcion: 'Resmas bond carta y oficio, cartulinas, papeles especiales y sobres',
-      estado: 1
+      descripcion: 'Resmas bond carta y oficio, cartulinas, papeles especiales y sobres'
     },
     {
       id_categoria_producto: 4,
       nombre_categoria: 'Arte y Dibujo',
-      descripcion: 'Cajas de colores, pinturas acrílicas, pinceles, lienzos y blocks',
-      estado: 1
+      descripcion: 'Cajas de colores, pinturas acrílicas, pinceles, lienzos y blocks'
     },
     {
       id_categoria_producto: 5,
       nombre_categoria: 'Belleza y Cosméticos',
-      descripcion: 'Labiales, bases, esmaltes de uñas, pestañinas y cuidado facial',
-      estado: 1
+      descripcion: 'Labiales, bases, esmaltes de uñas, pestañinas y cuidado facial'
     },
     {
       id_categoria_producto: 6,
       nombre_categoria: 'Regalos y Accesorios',
-      descripcion: 'Mochilas, cartucheras, moños, bolsas de regalo y peluches',
-      estado: 1
+      descripcion: 'Mochilas, cartucheras, moños, bolsas de regalo y peluches'
     }
   ],
 
@@ -825,17 +835,44 @@ export const INITIAL_MOCK_DATA = {
   ]
 };
 
-// Generar matriz canónica de 70 permisos x privilegios
-export const ALL_PERMISOS_PRIVILEGIOS = [];
-let ppIdCounter = 1;
-INITIAL_MOCK_DATA.permisos.forEach((perm) => {
-  INITIAL_MOCK_DATA.privilegios.forEach((priv) => {
-    ALL_PERMISOS_PRIVILEGIOS.push({
-      id_permiso_privilegio: ppIdCounter++,
-      id_permiso: perm.id_permiso,
-      nombre_permiso: perm.nombre_permiso,
-      id_privilegio: priv.id_privilegio,
-      nombre_privilegio: priv.nombre_privilegio
-    });
-  });
+// Matriz exacta de 66 permisos_privilegios acorde a negocio_db
+const PERMISOS_PRIVILEGIOS_PAIRS = [
+  // 2. Roles: Listar, Crear, Editar, Cambiar de Estado, Eliminar
+  [1, 2, 1], [2, 2, 2], [3, 2, 3], [4, 2, 4], [5, 2, 5],
+  // 3. Usuarios: Listar, Crear, Editar, Cambiar de Estado, Eliminar
+  [6, 3, 1], [7, 3, 2], [8, 3, 3], [9, 3, 4], [10, 3, 5],
+  // 4. Categoria de Productos: Listar, Crear, Editar, Eliminar
+  [11, 4, 1], [12, 4, 2], [13, 4, 3], [14, 4, 5],
+  // 5. Productos: Listar, Crear, Editar, Cambiar de Estado, Eliminar, Exportar
+  [15, 5, 1], [16, 5, 2], [17, 5, 3], [18, 5, 4], [19, 5, 5], [20, 5, 6],
+  // 6. Proveedores: Listar, Crear, Editar, Cambiar de Estado, Eliminar
+  [21, 6, 1], [22, 6, 2], [23, 6, 3], [24, 6, 4], [25, 6, 5],
+  // 7. Compras: Listar, Crear, Editar, Cambiar de Estado, Ver Detalles, Eliminar
+  [26, 7, 1], [27, 7, 2], [28, 7, 3], [29, 7, 4], [30, 7, 7], [31, 7, 5],
+  // 8. Categoria de Servicios: Listar, Crear, Cambiar de Estado, Editar, Eliminar
+  [32, 8, 1], [33, 8, 2], [34, 8, 4], [35, 8, 3], [36, 8, 5],
+  // 9. Servicios: Listar, Crear, Cambiar de Estado, Editar, Eliminar
+  [37, 9, 1], [38, 9, 2], [39, 9, 4], [40, 9, 3], [41, 9, 5],
+  // 10. Empleados: Listar, Ver Detalles, Cambiar de Estado, Exportar
+  [42, 10, 1], [43, 10, 7], [44, 10, 4], [45, 10, 6],
+  // 11. Agenda: Listar, Crear, Editar, Eliminar
+  [46, 11, 1], [47, 11, 2], [48, 11, 3], [49, 11, 5],
+  // 12. Ventas: Listar, Ver Detalles, Imprimir, Anular, Exportar
+  [50, 12, 1], [51, 12, 7], [52, 12, 8], [53, 12, 9], [54, 12, 6],
+  // 13. Pedidos: Listar, Crear, Cambiar de Estado, Ver Detalles, Imprimir, Eliminar, Exportar
+  [55, 13, 1], [56, 13, 2], [57, 13, 4], [58, 13, 7], [59, 13, 8], [60, 13, 5], [61, 13, 6],
+  // 14. Clientes: Listar, Crear, Editar, Cambiar de Estado, Eliminar
+  [62, 14, 1], [63, 14, 2], [64, 14, 3], [65, 14, 4], [66, 14, 5]
+];
+
+export const ALL_PERMISOS_PRIVILEGIOS = PERMISOS_PRIVILEGIOS_PAIRS.map(([id_pp, id_perm, id_priv]) => {
+  const perm = INITIAL_MOCK_DATA.permisos.find((p) => p.id_permiso === id_perm);
+  const priv = INITIAL_MOCK_DATA.privilegios.find((pr) => pr.id_privilegio === id_priv);
+  return {
+    id_permiso_privilegio: id_pp,
+    id_permiso: id_perm,
+    nombre_permiso: perm?.nombre_permiso || '',
+    id_privilegio: id_priv,
+    nombre_privilegio: priv?.nombre_privilegio || ''
+  };
 });

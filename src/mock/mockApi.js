@@ -2,9 +2,12 @@ import { INITIAL_MOCK_DATA, ALL_PERMISOS_PRIVILEGIOS } from './mockData';
 
 const STORAGE_KEY = 'prigma_mock_db';
 const ROLES_PERMS_KEY = 'prigma_mock_roles_perms';
+const SCHEMA_VERSION_KEY = 'prigma_mock_schema_v';
+const CURRENT_SCHEMA_VERSION = '2026-12-03-roles-66';
 
 // Inicializar base de datos en localStorage o memoria
 function loadDatabase() {
+  const versionMatch = localStorage.getItem(SCHEMA_VERSION_KEY) === CURRENT_SCHEMA_VERSION;
   let loaded = null;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -15,7 +18,20 @@ function loadDatabase() {
     console.warn('Error leyendo mock storage:', e);
   }
   const initial = JSON.parse(JSON.stringify(INITIAL_MOCK_DATA));
-  if (!loaded) {
+  if (!loaded || !versionMatch) {
+    if (loaded && !versionMatch) {
+      // Migrar catálogos de roles, permisos, privilegios y categorías sin estado
+      loaded.roles = initial.roles;
+      loaded.permisos = initial.permisos;
+      loaded.privilegios = initial.privilegios;
+      loaded.usuarios = initial.usuarios;
+      loaded.categoriasProducto = initial.categoriasProducto;
+      localStorage.removeItem(ROLES_PERMS_KEY);
+      localStorage.setItem(SCHEMA_VERSION_KEY, CURRENT_SCHEMA_VERSION);
+      saveDatabase(loaded);
+      return loaded;
+    }
+    localStorage.setItem(SCHEMA_VERSION_KEY, CURRENT_SCHEMA_VERSION);
     saveDatabase(initial);
     return initial;
   }
@@ -73,31 +89,39 @@ function loadRolesPerms() {
     console.warn('Error leyendo permisos de roles:', e);
   }
 
-  // Generación inicial de permisos por rol
-  // Rol 1: Admin -> Todos los 70 activos
+  // Generación inicial de permisos por rol acorde a negocio_db (66 permisos_privilegios)
+  const buildRolePerms = (activeIds) => {
+    const set = new Set(activeIds);
+    return ALL_PERMISOS_PRIVILEGIOS.map((pp) => ({
+      ...pp,
+      estado_permiso: set.has(pp.id_permiso_privilegio) ? 1 : 0
+    }));
+  };
+
+  // Rol 1: Administrador -> Acceso total a los 66 permisos_privilegios
   const adminPerms = ALL_PERMISOS_PRIVILEGIOS.map((pp) => ({
     ...pp,
     estado_permiso: 1
   }));
 
-  // Rol 2: Vendedor -> Permisos de ventas, catálogo, clientes, pedidos, dashboard
-  const vendedorAllowed = ['Dashboard', 'Categoría de Productos', 'Gestión de Productos', 'Pedidos', 'Clientes', 'Ventas'];
-  const vendedorPerms = ALL_PERMISOS_PRIVILEGIOS.map((pp) => ({
-    ...pp,
-    estado_permiso: vendedorAllowed.includes(pp.nombre_permiso) ? 1 : 0
-  }));
+  // Rol 2: Vendedor
+  const vendedorPerms = buildRolePerms([15, 37, 46, 47, 48, 50, 51, 52, 55, 56, 57, 58, 59, 62, 63, 64]);
 
-  // Rol 3: Operador de Servicios -> Servicios, Categoría de Servicios, Agenda, Empleados, Dashboard
-  const operadorAllowed = ['Dashboard', 'Categoría de Servicios', 'Gestión de Servicios', 'Empleados', 'Agenda', 'Pedidos'];
-  const operadorPerms = ALL_PERMISOS_PRIVILEGIOS.map((pp) => ({
-    ...pp,
-    estado_permiso: operadorAllowed.includes(pp.nombre_permiso) ? 1 : 0
-  }));
+  // Rol 3: Cajero
+  const cajeroPerms = buildRolePerms([50, 51, 52, 55, 57, 58, 59, 62, 63]);
+
+  // Rol 4: Bodeguero
+  const bodegueroPerms = buildRolePerms([11, 12, 13, 15, 16, 17, 18, 21, 26, 27, 29, 30]);
+
+  // Rol 5: Contador (61 es FALSE)
+  const contadorPerms = buildRolePerms([15, 20, 26, 30, 42, 45, 50, 51, 54, 55]);
 
   const initialRolesPerms = {
     1: adminPerms,
     2: vendedorPerms,
-    3: operadorPerms
+    3: cajeroPerms,
+    4: bodegueroPerms,
+    5: contadorPerms
   };
 
   try {
@@ -242,14 +266,23 @@ export async function mockRequest(method, rawPath, body = null) {
     db.roles.push(nuevoRol);
     saveDatabase(db);
 
-    // Asignar permisos si se proporcionaron
-    if (body.asignaciones) {
-      rolesPerms[newId] = ALL_PERMISOS_PRIVILEGIOS.map((pp) => ({
-        ...pp,
-        estado_permiso: body.asignaciones[pp.id_permiso_privilegio] ? 1 : 0
-      }));
-      saveRolesPerms(rolesPerms);
+    // Asignar permisos si se proporcionaron (soporta array de objetos o mapa booleano)
+    const activeSet = new Set();
+    if (Array.isArray(body.asignaciones)) {
+      body.asignaciones.forEach((a) => {
+        if (a.estado_permiso) activeSet.add(Number(a.id_permiso_privilegio));
+      });
+    } else if (body.asignaciones && typeof body.asignaciones === 'object') {
+      Object.entries(body.asignaciones).forEach(([k, v]) => {
+        if (v) activeSet.add(Number(k));
+      });
     }
+
+    rolesPerms[newId] = ALL_PERMISOS_PRIVILEGIOS.map((pp) => ({
+      ...pp,
+      estado_permiso: activeSet.has(pp.id_permiso_privilegio) ? 1 : 0
+    }));
+    saveRolesPerms(rolesPerms);
     return ok({ message: 'Rol creado con éxito', id_rol: newId });
   }
 
@@ -273,10 +306,21 @@ export async function mockRequest(method, rawPath, body = null) {
 
   if (matchRolePerms && m === 'PUT') {
     const id = Number(matchRolePerms[1]);
-    const asignaciones = body.asignaciones || {};
+    const asignaciones = body.asignaciones || [];
+    const activeSet = new Set();
+    if (Array.isArray(asignaciones)) {
+      asignaciones.forEach((a) => {
+        if (a.estado_permiso) activeSet.add(Number(a.id_permiso_privilegio));
+      });
+    } else if (typeof asignaciones === 'object') {
+      Object.entries(asignaciones).forEach(([k, v]) => {
+        if (v) activeSet.add(Number(k));
+      });
+    }
+
     rolesPerms[id] = ALL_PERMISOS_PRIVILEGIOS.map((pp) => ({
       ...pp,
-      estado_permiso: asignaciones[pp.id_permiso_privilegio] ? 1 : 0
+      estado_permiso: activeSet.has(pp.id_permiso_privilegio) ? 1 : 0
     }));
     saveRolesPerms(rolesPerms);
     return ok({ message: 'Permisos actualizados con éxito' });
